@@ -1,0 +1,78 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[left=0.6in,right=0.6in,top=0.55in,bottom=0.55in]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{tabularx}
+\hypersetup{colorlinks=true, urlcolor=black}
+\pagestyle{empty}
+\titleformat{\section}{\large\bfseries}{}{0em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{10pt}{6pt}
+\setlist[itemize]{leftmargin=18pt,itemsep=3pt,topsep=3pt}
+
+\begin{document}
+
+% SAMPLE RESUME for demos. Fictional person; replace with your own LaTeX.
+\begin{center}
+    {\LARGE\bfseries ALEX MORGAN}
+
+    Springfield, USA \;|\; 555-0100 \;|\; alex.morgan@example.com\\[4pt]
+
+    \href{https://github.com/example-user}{https://github.com/example-user} \;|\;
+    \href{https://www.linkedin.com/in/example-user}{https://www.linkedin.com/in/example-user}
+\end{center}
+
+\section*{Experience}
+
+\noindent
+\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}r@{}}
+\textbf{Machine Learning Intern -- Example Analytics Inc.} & Jun 2025 -- Aug 2025
+\end{tabular*}
+
+\begin{itemize}
+    \item \textbf{Built a document classification service:} Trained and deployed a text classifier behind a FastAPI endpoint, \textbf{raising accuracy from 81\% to 90\%} on an internal benchmark.
+    \item \textbf{Reduced inference cost:} Batched requests and cached embeddings, \textbf{cutting average latency by 35\%}.
+\end{itemize}
+
+\section*{Skills}
+
+\begin{tabularx}{\textwidth}{>{\bfseries}p{2.3cm}X}
+Languages & Python, SQL, JavaScript \\
+ML \& AI & Scikit-learn, PyTorch, Hugging Face Transformers, embeddings \\
+Tools & Git, Docker, FastAPI, React \\
+\end{tabularx}
+
+\section*{Projects}
+
+\noindent
+\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}r@{}}
+\textbf{Recipe Recommender} & \textit{ML Developer}
+\end{tabular*}
+
+\begin{itemize}
+    \item \textbf{Hybrid search:} Combined keyword and embedding search over 20,000 recipes, \textbf{improving top-10 relevance by 28\%} over keyword-only.
+\end{itemize}
+
+\noindent\textbf{Tech Stack:} Python, Scikit-learn, FastAPI \\
+\noindent\textbf{GitHub:} \href{https://github.com/example-user/recipe-recommender}{github.com/example-user/recipe-recommender}
+
+\section*{Education}
+
+\noindent
+\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}r@{}}
+\textbf{B.Tech in Computer Science} & Expected May 2027
+\end{tabular*}
+Example Institute of Technology \\
+CGPA: 8.5/10
+
+\section*{Achievements}
+
+\begin{itemize}
+    \item \textbf{Example Hackathon -- Finalist} \\
+    Built a study-planning assistant using NLP.
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,32 @@
+# --- secrets ---
+.env
+.env.*
+!.env.example
+
+# --- your data (resume, PDFs, database, search index, auto-fill settings) ---
+backend/data/*
+!backend/data/autofill_defaults.example.json
+backend/chroma_db/
+*.db
+*.sqlite
+*.sqlite3
+
+# --- python ---
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+
+# --- node ---
+node_modules/
+dist/
+.vite/
+
+# --- editor / OS / logs ---
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+*.log

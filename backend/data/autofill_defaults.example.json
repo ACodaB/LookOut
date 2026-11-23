@@ -1,0 +1,19 @@
+{
+  "location": "City, Country",
+  "linkedin": "https://www.linkedin.com/in/your-handle",
+  "github": "https://github.com/your-handle",
+  "website": "",
+  "resume_pdf_path": "C:\\path\\to\\your_resume.pdf",
+  "employer": "Example Corp",
+  "job_title": "Software Engineer Intern",
+  "start_month": "June",
+  "start_year": "2025",
+  "end_month": "August",
+  "end_year": "2025",
+  "school": "Example University",
+  "degree": "Bachelor",
+  "discipline": "Computer Science",
+  "country": "India",
+  "city": "Delhi",
+  "zip": ""
+}
