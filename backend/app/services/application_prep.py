@@ -71,7 +71,7 @@ the source resume, so follow this format exactly:
   Reorder the items within a line so the ones most relevant to this job come first. Only
   list skills that appear in the source.
 - Other lines under an entry (such as Tech Stack or GitHub) are plain lines, for example
-  "**Tech Stack:** Python, SQL" and "**GitHub:** github.com/ACodaB/Automl-project".
+  "**Tech Stack:** Python, SQL" and "**GitHub:** github.com/handle/projectName".
   Copy link text EXACTLY as written in the source so it becomes a clickable link.
 - Plain text only: no LaTeX commands or backslashes. Write % and & normally and use an
   en dash (–) for ranges.

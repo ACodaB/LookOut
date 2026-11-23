@@ -13,7 +13,7 @@ results = draft_answers(
     description="Build ML systems that detect abuse and fraud across Discord, "
                 "classify harmful content, and keep communities safe at scale.",
     resume_text=(
-        "Arsh Bajaj. Software engineer. Built a FastAPI + React job-search "
+        "John Doe. Software engineer. Built a FastAPI + React job-search "
         "tool with LLM-based matching using embeddings and Chroma. Built "
         "REST APIs, SQL databases, and Python data pipelines. Skills: "
         "Python, FastAPI, React, SQL, embeddings, LLM APIs."
