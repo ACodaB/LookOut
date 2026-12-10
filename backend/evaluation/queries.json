@@ -1,0 +1,28 @@
+[
+  {"id": "q01", "query": "ai engineer", "type": "role", "split": "dev"},
+  {"id": "q02", "query": "software engineer", "type": "role", "split": "dev"},
+  {"id": "q03", "query": "forward deployed engineer", "type": "role", "split": "dev"},
+  {"id": "q04", "query": "backend engineer", "type": "role", "split": "dev"},
+  {"id": "q05", "query": "RAG", "type": "topic", "split": "dev"},
+  {"id": "q06", "query": "LLM", "type": "topic", "split": "dev"},
+  {"id": "q07", "query": "AI agent", "type": "topic", "split": "dev"},
+  {"id": "q08", "query": "agentic AI", "type": "topic", "split": "dev"},
+  {"id": "q09", "query": "ai agent developer", "type": "topic", "split": "dev"},
+  {"id": "q10", "query": "early jobs", "type": "intent", "split": "dev"},
+  {"id": "q11", "query": "freshers", "type": "intent", "split": "dev"},
+
+  {"id": "q12", "query": "remote", "type": "arrangement", "split": "test",
+   "hint": "2 = the job is explicitly remote (location or text says remote / work from anywhere).  1 = remote is possible or optional, or remote within one country or region only.  0 = on-site or not stated.  Judge the work arrangement only."},
+  {"id": "q13", "query": "hybrid", "type": "arrangement", "split": "test",
+   "hint": "2 = the job is explicitly hybrid (some days in office, some remote).  1 = flexible or partly remote without saying hybrid.  0 = fully on-site, fully remote, or not stated."},
+  {"id": "q14", "query": "entry level", "type": "intent", "split": "test",
+   "hint": "2 = entry-level / new grad / early career role.  1 = internship or '0-2 years'.  0 = anything else."},
+  {"id": "q15", "query": "new grad", "type": "intent", "split": "test",
+   "hint": "2 = new grad / university grad / early career role.  1 = entry level without a grad program, or internship.  0 = anything else."},
+  {"id": "q16", "query": "internship", "type": "intent", "split": "test",
+   "hint": "2 = an internship or intern role.  1 = co-op, apprenticeship, or student/early-career program that is not an internship.  0 = anything else."},
+  {"id": "q17", "query": "intern", "type": "intent", "split": "test",
+   "hint": "2 = an internship or intern role.  1 = co-op, apprenticeship, or student/early-career program that is not an internship.  0 = anything else."},
+  {"id": "q18", "query": "data scientist", "type": "role", "split": "test"},
+  {"id": "q19", "query": "agentic", "type": "topic", "split": "test"}
+]
