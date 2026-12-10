@@ -335,14 +335,18 @@ def run_search(jobs, query: str, limit: int = 300) -> dict:
     except Exception as e:
         sem_error = str(e)[:200]
 
+    # Adaptive weight: if the query words are common across jobs ("early", "remote"),
+    # keyword hits are weak evidence, so lean on semantic; if rare ("RAG"), trust keywords.
+    syns = [_syntactic(_prep(j), patterns, phrase) for j in jobs]
+    df = sum(1 for x in syns if x >= SYN_MIN) / max(len(syns), 1)
+    w_sem = 0.1 + 0.8 * min(max((df - 0.02) / 0.08, 0.0), 1.0)
+
     results = []
-    for j in jobs:
-        doc = _prep(j)
-        syn = _syntactic(doc, patterns, phrase)
+    for j, syn in zip(jobs, syns):
         s = sem.get(j.id)
         if not (syn >= SYN_MIN or (s is not None and s >= SEM_MIN)):
             continue
-        rel = 100 * (W_SYN * syn + W_SEM * s) if s is not None else 100 * syn * 0.9
+        rel = 100 * ((1 - w_sem) * syn + w_sem * s) if s is not None else 100 * syn * 0.9
         results.append(
             {
                 "job_id": j.id,
