@@ -4,13 +4,51 @@ A personal job-search assistant that pulls jobs from company career boards, rank
 
 It is a single-user, local-first app: your data stays on your machine in SQLite and local files.
 
-
+```
 ![Jobs page](docs/jobs.png)
 ![Auto-fill](docs/autofill.png)
 ![Interview prep](docs/interview.png)
+```
 
+## Live demo
 
----
+**[Open the live demo](https://look-out-phi.vercel.app)**
+
+The demo runs on free hosting, so the first load can take about 30 seconds while the backend wakes up.
+
+It is read-only and uses a fictional profile ("Alex Morgan") with about 400 public job postings.
+
+| Works in the demo | Disabled in the demo |
+|---|---|
+| Hybrid keyword + semantic job search | Resume matching (needs an LLM key) |
+| Browsing and filtering jobs | Tailored resumes and cover letters |
+| Sample applications in the tracker | Auto-fill (needs a local browser) |
+| | Fetching new jobs, editing the profile |
+
+Search requests are rate-limited per IP. Everything shown comes from public postings; no personal data is included.
+
+### Build the demo yourself
+
+With the backend stopped, from `backend/`:
+
+```bash
+python -m scripts.build_demo
+```
+
+This writes `data/demo/demo.db` (400 selected jobs, the fictional profile, sample applications) and `data/demo/search_index/`. It needs the job snapshot from the evaluation step and one Gemini embedding call.
+
+Run it locally:
+
+```bash
+DEMO_MODE=true \
+DATABASE_URL=sqlite:///./data/demo/demo.db \
+SEARCH_INDEX_DIR=./data/demo/search_index \
+python -m uvicorn app.main:app
+```
+
+For the frontend, set `VITE_DEMO=true` and `VITE_API_BASE=<backend URL>` before building.
+
+Deployment: the backend is a Docker web service (root `backend/`) with `GEMINI_API_KEY` and `ALLOWED_ORIGINS` set (no Groq key). The frontend is a static Vite build (root `frontend/`).
 
 ## Features
 
