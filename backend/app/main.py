@@ -16,7 +16,6 @@ from fastapi.responses import JSONResponse
 import uuid
 
 
-
 from app.db import Base, engine, get_db
 from app.models import UserProfile, Job, Application, InterviewSession
 from app.config import settings
@@ -43,7 +42,7 @@ _matching_lock = threading.Lock()
 # Allow the local Vite dev server to call this API.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[o.strip() for o in settings.allowed_origins.split(",") if o.strip()],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -708,7 +707,7 @@ def search_jobs(body: JobSearchBody, db: Session = Depends(get_db)):
 
     # A company name we haven't fetched yet? Fetch its jobs first.
     known = {(c or "").strip().lower() for (c,) in db.query(Job.company).distinct().all()}
-    fetched = company_fetch.maybe_fetch_company(q, known)
+    fetched = None if settings.demo_mode else company_fetch.maybe_fetch_company(q, known)
     if fetched:
         db.commit()  # end the old read snapshot so the new jobs are visible
 
@@ -798,4 +797,8 @@ def clean_closed_jobs(db: Session = Depends(get_db)):
     }
 
 
-auto_sync.start()  # starts the background thread when the backend starts
+from app import demo
+demo.install(app)
+
+if not settings.demo_mode:      # the demo must never fetch or sync in the background
+    auto_sync.start()

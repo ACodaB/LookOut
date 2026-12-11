@@ -4,8 +4,9 @@ import JobsPage from './JobsPage'
 import ApplicationsPage from './ApplicationsPage'
 import InterviewPage from './InterviewPage'
 import './App.css'
+import DemoBanner from './DemoBanner'
 
-const API_BASE = 'http://localhost:8000'
+const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000'
 
 function App() {
   const [tab, setTab] = useState('jobs')
@@ -25,7 +26,8 @@ function App() {
   const submittedJobIds = new Set(applications.map((a) => a.job_id))
 
   return (
-    <div style={{ fontFamily: 'sans-serif', maxWidth: 800, margin: '40px auto', padding: '0 16px' }}>
+    <div style={{ fontFamily: 'sans-serif', maxWidth: 800, margin: '40px auto', padding: '0 16px 60px' }}>
+      <DemoBanner />
       <h1>LookOut</h1>
       <nav style={{ display: 'flex', gap: 12, marginBottom: 24, borderBottom: '1px solid #ddd', paddingBottom: 12 }}>
         <button onClick={() => setTab('jobs')} style={{ fontWeight: tab === 'jobs' ? 'bold' : 'normal' }}>
@@ -34,7 +36,7 @@ function App() {
         <button onClick={() => setTab('applications')} style={{ fontWeight: tab === 'applications' ? 'bold' : 'normal' }}>
           Applications
         </button>
-        <button onClick={() => setTab('interview')} style={{ fontWeight: tab === 'applications' ? 'bold' : 'normal' }}>
+        <button onClick={() => setTab('interview')} style={{ fontWeight: tab === 'interview' ? 'bold' : 'normal' }}>
           Interviews
         </button>
         <button onClick={() => setTab('profile')} style={{ fontWeight: tab === 'profile' ? 'bold' : 'normal' }}>

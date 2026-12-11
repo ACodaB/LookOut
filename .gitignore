@@ -5,9 +5,11 @@
 
 # --- your data (resume, PDFs, database, search index, auto-fill settings) ---
 backend/data/*
+!backend/data/demo/
 !backend/data/autofill_defaults.example.json
 backend/chroma_db/
 *.db
+!backend/data/demo/demo.db
 *.sqlite
 *.sqlite3
 

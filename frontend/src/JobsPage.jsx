@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import AutofillPanel from './AutofillPanel'
 
-const API_BASE = 'http://localhost:8000'
+const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000'
 const LAST_SEARCH_KEY = 'lookOut_lastSearchedCompanies'
 const POLL_INTERVAL_MS = 5000
 const HIDE_SUBMITTED_KEY = 'lookOut_hideSubmitted'

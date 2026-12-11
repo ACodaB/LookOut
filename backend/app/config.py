@@ -32,5 +32,12 @@ class Settings(BaseSettings):
     # App
     app_env: str = "dev"
 
+    # Public demo: read-only, no LLM calls, no auto-fill, no background fetching.
+    demo_mode: bool = False
+    # Where the semantic search index lives (empty = backend/data/search_index)
+    search_index_dir: str = ""
+    # Comma-separated origins allowed to call the API (add your Vercel URL when deploying)
+    allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
 
 settings = Settings()

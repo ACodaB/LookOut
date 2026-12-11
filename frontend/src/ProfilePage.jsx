@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import sampleResume from './sample_resume.tex?raw'
 
-const API_BASE = 'http://localhost:8000'
+const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000'
 
 const userProfile = {
   name: 'Xyz Abc',

@@ -21,10 +21,14 @@ from pathlib import Path
 
 import numpy as np
 
+from app.config import settings
 from app.llm import embed_text, embed_texts
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
-INDEX_DIR = BACKEND_DIR / "data" / "search_index"
+INDEX_DIR = (
+    Path(settings.search_index_dir) if settings.search_index_dir
+    else BACKEND_DIR / "data" / "search_index"
+)
 VEC_PATH = INDEX_DIR / "vectors.npy"
 META_PATH = INDEX_DIR / "meta.json"
 
@@ -227,6 +231,8 @@ def _missing(jobs) -> list:
 
 def start_indexing(jobs, force: bool = False) -> dict:
     """Start the background index build if anything is missing. Safe to call often."""
+    if settings.demo_mode:  # the demo never spends embedding quota on indexing
+        return status([j.id for j in jobs])
     if _status["running"]:
         return status([j.id for j in jobs])
     if force:

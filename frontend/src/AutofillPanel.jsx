@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 
-const DEFAULT_API = 'http://localhost:8000'
+const DEFAULT_API = import.meta.env.VITE_API_BASE || 'http://localhost:8000'
 
 async function post(apiBase, path, body) {
   const res = await fetch(`${apiBase}${path}`, {
