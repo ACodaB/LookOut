@@ -3,4 +3,3 @@ __pycache__
 .env
 data/applications
 data/search_index
-evaluation/data

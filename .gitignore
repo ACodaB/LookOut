@@ -33,4 +33,4 @@ Thumbs.db
 .DS_Store
 *.log
 
-backend/evaluation/data/
+backend/evaluation/data/!backend/data/demo/demo.db
