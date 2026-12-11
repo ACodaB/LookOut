@@ -33,4 +33,12 @@ Thumbs.db
 .DS_Store
 *.log
 
-backend/evaluation/data/!backend/data/demo/demo.db
+
+# --- local only ---
+backend/evaluation/data/
+backend/evaluation/labels_dev_backup.json
+backend/chroma_data/
+chroma_data/
+CLAUDE*.md
+Career_OS_PRD.md
+Career_OS_Implementation_Plan.md
