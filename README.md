@@ -4,11 +4,9 @@ A personal job-search assistant that pulls jobs from company career boards, rank
 
 It is a single-user, local-first app: your data stays on your machine in SQLite and local files.
 
-```
 ![Jobs page](docs/jobs.png)
 ![Auto-fill](docs/autofill.png)
 ![Interview prep](docs/interview.png)
-```
 
 ## Live demo
 
@@ -20,12 +18,19 @@ It is read-only and uses a fictional profile ("Alex Morgan") with about 400 publ
 
 | Works in the demo | Disabled in the demo |
 |---|---|
-| Hybrid keyword + semantic job search | Resume matching (needs an LLM key) |
+| Hybrid keyword + semantic job search | Resume matching |
 | Browsing and filtering jobs | Tailored resumes and cover letters |
 | Sample applications in the tracker | Auto-fill (needs a local browser) |
-| | Fetching new jobs, editing the profile |
+| Three sample interviews (HR screen, behavioral, technical) with scored answers and final reports | Fetching new jobs, editing the profile |
+| Answering the open questions of the technical interview and getting AI feedback | Starting new interviews, deleting interviews, final reports for new answers |
 
-Search requests are rate-limited per IP. Everything shown comes from public postings; no personal data is included.
+**How the interview demo works**
+- Two finished sample interviews show the questions, scored answers, feedback and the final report.
+- In the in-progress technical interview, visitors can answer the three open questions. Each answer is scored by an LLM (Groq) on a throwaway copy of the session, so **nothing a visitor types is saved** and nobody sees anyone else's answers.
+- Limits: 5 scored answers per visitor and 100 in total per rolling 24 hours, and answers up to 1,500 characters. When a limit is reached, or the LLM is unavailable, the page shows a pre-written sample answer with its feedback instead. The counters are in memory, so they reset when the free host restarts.
+- Search requests are rate-limited per IP (30 per 10 minutes).
+
+Everything shown comes from public postings and fictional text; no personal data is included.
 
 ### Build the demo yourself
 
@@ -35,7 +40,7 @@ With the backend stopped, from `backend/`:
 python -m scripts.build_demo
 ```
 
-This writes `data/demo/demo.db` (400 selected jobs, the fictional profile, sample applications) and `data/demo/search_index/`. It needs the job snapshot from the evaluation step and one Gemini embedding call.
+This writes `data/demo/demo.db` (400 selected jobs, the fictional profile, three sample applications, three sample interview sessions from `scripts/demo_interviews.py`) and `data/demo/search_index/`. It needs the job snapshot from the evaluation step and one Gemini embedding call.
 
 Run it locally:
 
@@ -48,7 +53,16 @@ python -m uvicorn app.main:app
 
 For the frontend, set `VITE_DEMO=true` and `VITE_API_BASE=<backend URL>` before building.
 
-Deployment: the backend is a Docker web service (root `backend/`) with `GEMINI_API_KEY` and `ALLOWED_ORIGINS` set (no Groq key). The frontend is a static Vite build (root `frontend/`).
+| Demo setting | Where | Purpose |
+|---|---|---|
+| `DEMO_MODE=true` | backend | Read-only API, caps, no background fetching |
+| `DATABASE_URL`, `SEARCH_INDEX_DIR` | backend | Point at the demo data |
+| `ALLOWED_ORIGINS` | backend | Your frontend URL (CORS) |
+| `GEMINI_API_KEY` | backend | One query embedding per search |
+| `GROQ_API_KEY` | backend, optional | Enables AI feedback on the interview page. Use a separate key; without it, visitors get the sample feedback |
+| `VITE_DEMO=true`, `VITE_API_BASE` | frontend | Demo banner and mode, backend URL |
+
+Deployment: the backend is a Docker web service (root `backend/`) and the frontend is a static Vite build (root `frontend/`). The Docker image contains `demo.db`, so rebuild and commit it whenever the demo data changes.
 
 ## Features
 
@@ -99,7 +113,7 @@ source venv/Scripts/activate        # macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
 playwright install chromium
 cp .env.example .env                # then edit .env (see below)
-uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload
 
 # Frontend (second terminal)
 cd frontend
@@ -111,7 +125,7 @@ Open the URL that Vite prints (usually http://localhost:5173). The API runs on h
 
 ### Configuration
 
-Edit `backend/.env`.  
+Edit `backend/.env`.
 
 | Variable | Purpose |
 |---|---|
@@ -179,10 +193,14 @@ Labels are in `backend/evaluation/labels.json` (keyed by job URL) and results in
 ```bash
 cd backend
 pip install pytest
-pytest -q tests
+python -m pytest -q tests
 ```
 
-CI runs the same command on every push (`.github/workflows/ci.yml`). Tests cover the search tokenizer, keyword scoring, the adaptive weight and the evaluation metrics.
+CI runs the same command on every push (`.github/workflows/ci.yml`). Tests cover:
+- the search tokenizer, keyword scoring and the adaptive weight;
+- the evaluation metrics;
+- the demo guard: everything except the allowed routes stays blocked, the per-visitor and global answer caps, and the request size limit;
+- the sample interview data: it loads through the real session reader, report numbers match the transcripts, and every open technical question has a fallback sample on the frontend.
 
 ## Project structure
 
@@ -190,6 +208,7 @@ CI runs the same command on every push (`.github/workflows/ci.yml`). Tests cover
 backend/
   app/
     main.py                 API routes
+    demo.py                 demo-mode guard (read-only, rate limits, answer caps)
     llm.py                  Groq + Gemini wrappers
     services/
       job_search.py         hybrid search + vector index
@@ -200,9 +219,13 @@ backend/
       resume_render.py, pdf_render.py, documents.py
       autofill_runner.py    Playwright form filler
       interview_prep.py
+  scripts/
+    build_demo.py           builds the public demo data
+    demo_interviews.py      fictional sample interview sessions
+  data/demo/                demo.db + search index served by the live demo
   evaluation/               search evaluation (queries, labels, scripts)
   tests/
-frontend/src/               React app (JobsPage, AutofillPanel, ProfilePage, ...)
+frontend/src/               React app (JobsPage, AutofillPanel, InterviewPage, ...)
 ```
 
 ## Limits
@@ -214,12 +237,14 @@ frontend/src/               React app (JobsPage, AutofillPanel, ProfilePage, ...
 - The scheduler calls the API at `http://127.0.0.1:8000`, so the backend must run on port 8000.
 - `/jobs` returns every job with its description. That is fine for thousands of jobs but not for a large deployment.
 - The Gemini free tier allows 1,000 embedding requests per day, so the first full index of a large corpus can take more than one day.
+- The live demo's answer limits are kept in memory and reset when the free host restarts, so they are a safety net, not a hard budget.
 
 ## Privacy
 
 - Your profile, resume, applications and generated documents stay on your machine (SQLite, `backend/data/`, `chroma_data/`).
 - Job text and your resume text are sent to Groq and Gemini to generate and embed. On Gemini's free tier, Google's terms may allow use of inputs to improve its products. Use a paid key if that matters to you.
 - Nothing is submitted to an employer automatically.
+- In the live demo, an interview answer you type is sent to Groq to be scored and is not stored by the app. Search queries are sent to Gemini to be embedded. Please don't enter personal information in the demo.
 - Chroma's anonymous telemetry can be turned off with `ANONYMIZED_TELEMETRY=False`.
 
 ## License
@@ -230,4 +255,4 @@ MIT. See [LICENSE](LICENSE).
 
 Arsh Bajaj
 [GitHub](https://github.com/ACodaB)
-[LinkedIn](https://www.linkedin.com/in/arsh-bajaj) 
+[LinkedIn](https://www.linkedin.com/in/arsh-bajaj)
