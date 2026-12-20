@@ -291,6 +291,7 @@ def interview_prep(application_id: int, body: InterviewPrepRequest, db: Session 
 
 class AnswerRequest(BaseModel):
     answer: str
+    question_index: int | None = None
 
 
 @app.get("/interview-sessions/{session_id}")
@@ -378,6 +379,62 @@ def skip_interview_question(session_id: int, body: QuestionPick, db: Session = D
     return state
 
 
+from types import SimpleNamespace
+
+from fastapi.responses import JSONResponse
+
+DEMO_ANSWER_MAX_CHARS = 1500
+
+
+def _demo_unavailable(detail: str = "Live AI feedback isn't available right now."):
+    # The page uses demo_limit to fall back to the pre-written sample feedback.
+    return JSONResponse(status_code=429, content={"detail": detail, "demo_limit": "unavailable"})
+
+
+def _demo_answer(db: Session, session: InterviewSession, body: AnswerRequest):
+    """Demo only: score one answer on a throwaway copy of the seeded session.
+    The database object is never modified, so nothing a visitor types is saved."""
+    answer = body.answer.strip()
+    if len(answer) > DEMO_ANSWER_MAX_CHARS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"In the demo, answers are limited to {DEMO_ANSWER_MAX_CHARS} characters.",
+        )
+    if body.question_index is None:
+        raise HTTPException(status_code=400, detail="question_index is required in the demo")
+    if not settings.groq_api_key:
+        return _demo_unavailable()
+
+    profile = db.query(UserProfile).first()
+    resume = (profile.resume_text if profile else "")[:6000]
+    job = session.application.job
+    job_copy = SimpleNamespace(
+        title=job.title, company=job.company, description=(job.description or "")[:4000]
+    )
+    tmp = SimpleNamespace(
+        id=session.id, interview_type=session.interview_type, status=session.status,
+        questions=session.questions, transcript=session.transcript, evaluation=session.evaluation,
+    )
+
+    try:
+        start_question(tmp, body.question_index)   # activates the question on the copy
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    try:
+        result = process_answer(tmp, job_copy, resume, answer)
+    except Exception:
+        return _demo_unavailable()
+
+    # A follow-up can't continue (nothing is saved), so hand its text over separately.
+    follow_up = None
+    if result["transcript"] and result["transcript"][-1].get("kind") == "followup":
+        follow_up = result["transcript"].pop()["content"]
+        result["active_question_index"] = None
+        result["current_kind"] = None
+    result["demo_follow_up"] = follow_up
+    return result
+
+
 @app.post("/interview-sessions/{session_id}/answer")
 def answer_interview_question(session_id: int, body: AnswerRequest, db: Session = Depends(get_db)):
     if not body.answer.strip():
@@ -386,6 +443,8 @@ def answer_interview_question(session_id: int, body: AnswerRequest, db: Session 
     session = _get_session_or_404(db, session_id)
     if session.status == "completed":
         raise HTTPException(status_code=409, detail="This session is completed")
+    if settings.demo_mode:
+        return _demo_answer(db, session, body)
     if get_state(session)["active_question_index"] is None:
         raise HTTPException(status_code=409, detail="No active question. Pick a question first.")
 

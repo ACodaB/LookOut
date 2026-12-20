@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from evaluation.common import Corpus
 from app.db import Base
 from app.models import Application, Job, UserProfile
+from scripts.demo_interviews import seed_interviews
 
 BACKEND = Path(__file__).resolve().parents[1]
 OUT = BACKEND / "data" / "demo"
@@ -52,7 +53,17 @@ def pick_jobs(c: Corpus) -> list[int]:
         for co in cos:
             if by_co[co] and len(chosen) < N_JOBS:
                 chosen.append(by_co[co].pop())
-    return chosen
+    # The first three become the sample applications: software roles, different companies, no clearance.
+    ok = lambda i: (re.search(r"software|engineer|developer", c.jobs[i].title or "", re.I)
+                    and not re.search(r"clearance|secret", c.jobs[i].title or "", re.I))
+    front, seen = [], set()
+    for i in chosen:
+        if ok(i) and c.jobs[i].company not in seen:
+            front.append(i)
+            seen.add(c.jobs[i].company)
+        if len(front) == 3:
+            break
+    return front + [i for i in chosen if i not in front]
 
 
 def match_scores(M: np.ndarray, resume: str) -> np.ndarray:
@@ -108,6 +119,7 @@ def main():
                 cover_letter_snapshot="Sample cover letter (demo data).",
                 status=status, submitted_at=now, updated_at=now,
             ))
+        seed_interviews(s)
         s.commit()
 
     np.save(OUT / "search_index" / "vectors.npy", M.astype(np.float32))
