@@ -71,7 +71,7 @@ Deployment: the backend is a Docker web service (root `backend/`) and the fronte
 | **Profile** | One profile: contact details, work authorization, education, skills, and your base resume (LaTeX). |
 | **Job ingestion** | Syncs jobs from Greenhouse boards listed in `TARGET_COMPANIES`, de-duplicated by URL. Optional background auto-fetch. |
 | **Search** | Hybrid keyword + semantic search over all synced jobs, with a weight that adapts to how common the query words are (see [Evaluation](#evaluation)). A company-name query lists that company's jobs. If the company isn't synced yet, its Greenhouse board is fetched on demand. |
-| **Matching** | Embeddings (Gemini) plus LLM reasoning give each job a match percentage and a recommendation: `strong_match`, `worth_applying` or `weak_match`. |
+| **Matching** | Embedding similarity (Gemini) between your resume and the job description gives each job a match percentage and a recommendation: `strong_match`, `worth_applying` or `weak_match`. |
 | **Application prep** | Writes a tailored resume and cover letter per job, rendered to PDF in the style of your base resume, with hyperlinks restored from your LaTeX. |
 | **Auto-fill agent** | Playwright opens the application form, handles cookie banners, uploads the tailored PDFs, fills text fields and verifies them, and drafts answers to essay questions. It **never submits** and never touches work-authorization, sponsorship, EEO or consent questions. |
 | **Closed-job cleanup** | Detects postings that are no longer open and removes them, except jobs you are tracking. |
@@ -133,7 +133,7 @@ Edit `backend/.env`.
 | `GEMINI_API_KEY` | Embeddings |
 | `TARGET_COMPANIES` | Comma-separated Greenhouse board names, e.g. `stripe,airbnb,discord` |
 
-Defaults: `DATABASE_URL=sqlite:///./career_os.db`, `CHROMA_PERSIST_DIR=./chroma_data`.
+Defaults: `DATABASE_URL=sqlite:///./lookOut.db`. The match cache is stored in `backend/chroma_db/`.
 
 Auto-fill defaults: copy `backend/data/autofill_defaults.example.json` to `backend/data/autofill_defaults.json` and fill in your details. That file is gitignored.
 
@@ -241,7 +241,7 @@ frontend/src/               React app (JobsPage, AutofillPanel, InterviewPage, .
 
 ## Privacy
 
-- Your profile, resume, applications and generated documents stay on your machine (SQLite, `backend/data/`, `chroma_data/`).
+- Your profile, resume, applications and generated documents stay on your machine (SQLite, `backend/data/`, `chroma_db/`).
 - Job text and your resume text are sent to Groq and Gemini to generate and embed. On Gemini's free tier, Google's terms may allow use of inputs to improve its products. Use a paid key if that matters to you.
 - Nothing is submitted to an employer automatically.
 - In the live demo, an interview answer you type is sent to Groq to be scored and is not stored by the app. Search queries are sent to Gemini to be embedded. Please don't enter personal information in the demo.

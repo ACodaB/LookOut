@@ -1,0 +1,25 @@
+query                        split   current  adaptive       rrf
+ai engineer                  dev        0.94      0.94      0.55
+software engineer            dev        1.00      1.00      0.29
+forward deployed engineer    dev        1.00      1.00      1.00
+backend engineer             dev        1.00      0.96      1.00
+RAG                          dev        0.66      1.00      0.63
+LLM                          dev        0.91      0.86      1.00
+AI agent                     dev        0.85      0.83      0.89
+agentic AI                   dev        1.00      1.00      1.00
+ai agent developer           dev        0.68      0.58      0.67
+early jobs                   dev        0.29      0.63      0.28
+freshers                     dev        0.91      0.91      0.71
+remote                       test       0.45      1.00      0.37
+hybrid                       test       0.73      0.91      0.91
+entry level                  test       0.57      0.65      0.57
+new grad                     test       1.00      1.00      0.94
+internship                   test       0.69      1.00      0.90
+intern                       test       1.00      1.00      0.93
+data scientist               test       1.00      1.00      1.00
+agentic                      test       0.85      0.80      0.85
+
+MEAN NDCG@10 dev   current=0.840 adaptive=0.883 rrf=0.730
+MEAN NDCG@10 test  current=0.786 adaptive=0.920 rrf=0.808
+MEAN NDCG@10 all   current=0.818 adaptive=0.899 rrf=0.763
+MEAN unjudged@10 (all) current=0.01 adaptive=0.01 rrf=0.08

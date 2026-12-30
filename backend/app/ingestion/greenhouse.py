@@ -17,6 +17,7 @@ import re
 
 import httpx
 from bs4 import BeautifulSoup
+import html as html_lib
 
 GREENHOUSE_BASE_URL = "https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs"
 
@@ -34,7 +35,7 @@ def _strip_html(html: str) -> str:
     """Greenhouse job descriptions come as HTML — convert to clean plain text."""
     if not html:
         return ""
-    text = BeautifulSoup(html, "html.parser").get_text(separator="\n")
+    text = BeautifulSoup(html_lib.unescape(html), "html.parser").get_text(separator="\n")
     text = re.sub(r"\n{3,}", "\n\n", text).strip()
     return text
 
